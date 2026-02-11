@@ -7,15 +7,26 @@
   font-style: normal;
 }
 
-/* Base theme tokens (single light theme) */
 :root {
-  --bg-light: #fafafa;
-  --fg-light: #171717;
-
-  --background: var(--bg-light);
-  --foreground: var(--fg-light);
+  --background: #fafafa;
+  --foreground: #171717;
   --muted: #737373;
   --border: #e5e5e5;
+  
+  /* Hidden page colors */
+  --reveal-text: #f9fafb;
+  --reveal-text-subtle: rgba(249, 250, 251, 0.8);
+  --reveal-text-muted: rgba(249, 250, 251, 0.7);
+  
+  /* Z-index layers */
+  --z-overlay: 9997;
+  --z-key-feedback: 9998;
+  --z-escape-feedback: 10000;
+  
+  /* Animation timings */
+  --transition-fast: 0.2s;
+  --transition-medium: 0.35s;
+  --easing-reveal: cubic-bezier(0.19, 1, 0.22, 1);
 }
 
 body {
@@ -49,7 +60,7 @@ body {
 }
 
 .shipped-arrow {
-  color: #737373;
+  color: var(--muted);
   font-size: 1rem;
   flex-shrink: 0;
 }
@@ -139,10 +150,16 @@ body {
   animation: theme-star-pulse 1600ms ease-in-out 2;
 }
 
+/* When overlay is active, keep main page content behind it */
+body.konami-overlay-active .page-reveal {
+  position: relative;
+  z-index: 0;
+}
+
 .theme-reveal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 9997;
+  z-index: var(--z-overlay);
   overflow: hidden;
   display: flex;
   align-items: center;
@@ -171,22 +188,17 @@ body {
 .theme-reveal-gradient.is-returning,
 .theme-reveal-content.is-returning {
   --return-radius: 0;
-  mask-image: radial-gradient(
+  --radial-mask: radial-gradient(
     circle at var(--reveal-x) var(--reveal-y),
     transparent 0,
     transparent var(--return-radius),
     black var(--return-radius)
   );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--reveal-x) var(--reveal-y),
-    transparent 0,
-    transparent var(--return-radius),
-    black var(--return-radius)
-  );
+  mask-image: var(--radial-mask);
+  -webkit-mask-image: var(--radial-mask);
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
-  animation: theme-reveal-gradient-return var(--collapse-duration)
-    cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation: theme-reveal-gradient-return var(--collapse-duration) var(--easing-reveal) forwards;
 }
 
 @keyframes theme-reveal-gradient-return {
@@ -206,23 +218,17 @@ body {
   z-index: 2;
   pointer-events: none;
   background: var(--background);
-  mask-image: radial-gradient(
+  --clip-mask: radial-gradient(
     circle at var(--reveal-x) var(--reveal-y),
     transparent 0,
     transparent var(--clip-radius),
     black var(--clip-radius)
   );
-  -webkit-mask-image: radial-gradient(
-    circle at var(--reveal-x) var(--reveal-y),
-    transparent 0,
-    transparent var(--clip-radius),
-    black var(--clip-radius)
-  );
+  mask-image: var(--clip-mask);
+  -webkit-mask-image: var(--clip-mask);
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
-  will-change:
-    mask-image,
-    -webkit-mask-image;
+  will-change: mask-image, -webkit-mask-image;
 }
 
 @keyframes theme-reveal-mask-expand {
@@ -244,13 +250,11 @@ body {
 }
 
 .theme-reveal-mask.is-expanding {
-  animation: theme-reveal-mask-expand var(--reveal-duration)
-    cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation: theme-reveal-mask-expand var(--reveal-duration) var(--easing-reveal) forwards;
 }
 
 .theme-reveal-mask.is-collapsing {
-  animation: theme-reveal-mask-collapse var(--collapse-duration)
-    cubic-bezier(0.19, 1, 0.22, 1) forwards;
+  animation: theme-reveal-mask-collapse var(--collapse-duration) var(--easing-reveal) forwards;
 }
 
 /* When returning, hide the page-color mask so we only reveal through the gradient hole */
@@ -312,7 +316,7 @@ body {
   92% {
     opacity: 0.5;
   }
-  96% {
+  98% {
     opacity: 0;
   }
   100% {
@@ -390,7 +394,7 @@ body {
   font-size: 2.5rem;
   font-weight: 300;
   letter-spacing: -0.025em;
-  color: #f9fafb;
+  color: var(--reveal-text);
   margin: 0;
   line-height: 1.2;
 }
@@ -407,12 +411,8 @@ body {
   margin: 0.5rem 0 0;
   font-size: 1.125rem;
   line-height: 1.75;
-  color: rgba(249, 250, 251, 0.8);
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  color: var(--reveal-text-subtle);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 /* Mirrors: section mb-8 */
@@ -446,16 +446,12 @@ body {
   font-family: "Instrument Serif";
   text-transform: uppercase;
   letter-spacing: 0.05em;
-  color: rgba(249, 250, 251, 0.7);
+  color: var(--reveal-text-muted);
 }
 
 .theme-reveal-section-body {
-  color: #f9fafb;
-  font-family:
-    system-ui,
-    -apple-system,
-    BlinkMacSystemFont,
-    sans-serif;
+  color: var(--reveal-text);
+  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 }
 
 .theme-reveal-text {
@@ -538,13 +534,10 @@ body {
 /* Konami key feedback: brief centered image when sequence keys are pressed (portaled to body) */
 .konami-key-feedback {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 9998;
+  z-index: var(--z-key-feedback);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -557,11 +550,11 @@ body {
   object-fit: contain;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
-  animation: konami-key-feedback-in 0.2s ease-out forwards;
+  animation: konami-key-feedback-in var(--transition-fast) ease-out forwards;
 }
 
 .konami-key-feedback__img--fade-out {
-  animation: konami-key-feedback-out 0.35s ease-out forwards;
+  animation: konami-key-feedback-out var(--transition-medium) ease-out forwards;
 }
 
 @keyframes konami-key-feedback-in {
@@ -591,19 +584,16 @@ body {
 /* Escape key feedback: only on hidden page when Escape is pressed; does not delay close */
 .konami-escape-feedback {
   position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
+  inset: 0;
   width: 100vw;
   height: 100vh;
-  z-index: 10000;
+  z-index: var(--z-escape-feedback);
   display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.2s ease-out;
+  transition: opacity var(--transition-fast) ease-out;
   isolation: isolate;
 }
 
@@ -613,7 +603,7 @@ body {
 
 .konami-escape-feedback--fade-out {
   opacity: 0;
-  transition-duration: 0.35s;
+  transition-duration: var(--transition-medium);
 }
 
 .konami-escape-feedback__img {
@@ -622,7 +612,7 @@ body {
   object-fit: contain;
   image-rendering: -webkit-optimize-contrast;
   image-rendering: crisp-edges;
-  animation: konami-key-feedback-in 0.2s ease-out forwards;
+  animation: konami-key-feedback-in var(--transition-fast) ease-out forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -25,10 +25,17 @@ const KEY_FEEDBACK_IMAGES: Record<string, string> = {
   KeyB: "/letterB.svg",
   KeyA: "/letterA.svg",
 };
-const KEY_FEEDBACK_DURATION = 1000;
 
+const KEY_FEEDBACK_DURATION = 1000;
 const SHOOTING_STAR_COUNT = 24;
-const STAR_DELAY_WINDOW_S = 8;
+const STAR_DELAY_WINDOW_S = 12;
+const CHARGE_DURATION_MS = 160;
+const EXPAND_DURATION_MS = 6000;
+const COLLAPSE_DURATION_MS = 6000;
+const ESCAPE_FEEDBACK_DURATION_MS = 600;
+const ESCAPE_FEEDBACK_FADEOUT_MS = 350;
+const HIDDEN_PAGE_LINK =
+  "https://drive.google.com/file/d/173_GWXKqJxaaAIaf33D1K12hMrMEFoqC/view";
 
 function getShootingStarsHTML(): string {
   const stars = Array.from({ length: SHOOTING_STAR_COUNT }, () => {
@@ -38,6 +45,31 @@ function getShootingStarsHTML(): string {
   }).join("");
   return (
     '<div class="theme-shooting-stars" aria-hidden="true">' + stars + "</div>"
+  );
+}
+
+function getHiddenPageContentHTML(): string {
+  return (
+    '<main class="theme-reveal-main">' +
+    '<header class="theme-reveal-header">' +
+    '<div class="theme-reveal-header-left">' +
+    '<h1 class="theme-reveal-name">Ryan Ning</h1>' +
+    "</div>" +
+    "</header>" +
+    '<section class="theme-reveal-section">' +
+    '<div class="theme-reveal-section-left">' +
+    '<h2 class="theme-reveal-section-heading tracking-tight">SECRET</h2>' +
+    '<div class="theme-reveal-section-body">' +
+    '<p class="theme-reveal-text">nice. you found the hidden page.</p>' +
+    `<p class="theme-reveal-text"><a href="${HIDDEN_PAGE_LINK}" target="_blank" rel="noopener noreferrer">here&apos;s a secret!</a></p>` +
+    '<p class="theme-reveal-esc">Press <span class="theme-esc-key">Esc</span> to return.</p>' +
+    "</div>" +
+    "</div>" +
+    '<div class="theme-reveal-section-right">' +
+    '<img src="/4stars.svg" alt="" class="theme-reveal-stars" />' +
+    "</div>" +
+    "</section>" +
+    "</main>"
   );
 }
 
@@ -72,37 +104,18 @@ export function triggerKonamiThemeReveal() {
 
     const content = document.createElement("div");
     content.className = "theme-reveal-content";
-    content.innerHTML =
-      '<main class="theme-reveal-main">' +
-      '<header class="theme-reveal-header">' +
-      '<div class="theme-reveal-header-left">' +
-      '<h1 class="theme-reveal-name">Ryan Ning</h1>' +
-      "</div>" +
-      "</header>" +
-      '<section class="theme-reveal-section">' +
-      '<div class="theme-reveal-section-left">' +
-      '<h2 class="theme-reveal-section-heading tracking-tight">SECRET</h2>' +
-      '<div class="theme-reveal-section-body">' +
-      '<p class="theme-reveal-text">nice. you found the hidden page.</p>' +
-      '<p class="theme-reveal-text"><a href="https://drive.google.com/file/d/173_GWXKqJxaaAIaf33D1K12hMrMEFoqC/view" target="_blank" rel="noopener noreferrer">here&apos;s a secret!</a></p>' +
-      '<p class="theme-reveal-esc">Press <span class="theme-esc-key">Esc</span> to return.</p>' +
-      "</div>" +
-      "</div>" +
-      '<div class="theme-reveal-section-right">' +
-      '<img src="/4stars.svg" alt="" class="theme-reveal-stars" />' +
-      "</div>" +
-      "</section>" +
-      "</main>" +
-      getShootingStarsHTML();
+    content.innerHTML = getHiddenPageContentHTML() + getShootingStarsHTML();
 
     overlay.appendChild(gradient);
     overlay.appendChild(content);
     document.body.appendChild(overlay);
+    document.body.classList.add("konami-overlay-active");
 
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         window.removeEventListener("keydown", handleEsc);
         overlay.remove();
+        document.body.classList.remove("konami-overlay-active");
         konamiRevealRunning = false;
       }
     };
@@ -117,7 +130,6 @@ export function triggerKonamiThemeReveal() {
 
   // Star charge-up glow
   star.classList.add("theme-star--charging");
-  const chargeDuration = 160;
 
   setTimeout(() => {
     star.classList.remove("theme-star--charging");
@@ -139,54 +151,31 @@ export function triggerKonamiThemeReveal() {
     const diagonal = Math.hypot(vw, vh);
     const maxRadius = diagonal * 2.5;
 
-    const expandDuration = 6000;
-    const collapseDuration = 6000;
-
     const gradient = document.createElement("div");
     gradient.className = "theme-reveal-gradient";
 
     const content = document.createElement("div");
     content.className = "theme-reveal-content";
-    content.innerHTML =
-      '<main class="theme-reveal-main">' +
-      '<header class="theme-reveal-header">' +
-      '<div class="theme-reveal-header-left">' +
-      '<h1 class="theme-reveal-name">Ryan Ning</h1>' +
-      "</div>" +
-      "</header>" +
-      '<section class="theme-reveal-section">' +
-      '<div class="theme-reveal-section-left">' +
-      '<h2 class="theme-reveal-section-heading tracking-tight">SECRET</h2>' +
-      '<div class="theme-reveal-section-body">' +
-      '<p class="theme-reveal-text">nice. you found the hidden page.</p>' +
-      '<p class="theme-reveal-text"><a href="https://drive.google.com/file/d/173_GWXKqJxaaAIaf33D1K12hMrMEFoqC/view" target="_blank" rel="noopener noreferrer">here&apos;s a secret!</a></p>' +
-      '<p class="theme-reveal-esc">Press <span class="theme-esc-key">Esc</span> to return.</p>' +
-      "</div>" +
-      "</div>" +
-      '<div class="theme-reveal-section-right">' +
-      '<img src="/4stars.svg" alt="" class="theme-reveal-stars" />' +
-      "</div>" +
-      "</section>" +
-      "</main>" +
-      getShootingStarsHTML();
+    content.innerHTML = getHiddenPageContentHTML() + getShootingStarsHTML();
 
     const mask = document.createElement("div");
     mask.className = "theme-reveal-mask";
-    mask.style.setProperty("--reveal-duration", `${expandDuration}ms`);
-    mask.style.setProperty("--collapse-duration", `${collapseDuration}ms`);
+    mask.style.setProperty("--reveal-duration", `${EXPAND_DURATION_MS}ms`);
+    mask.style.setProperty("--collapse-duration", `${COLLAPSE_DURATION_MS}ms`);
 
     overlay.style.setProperty("--reveal-x", `${centerX}px`);
     overlay.style.setProperty("--reveal-y", `${centerY}px`);
     overlay.style.setProperty("--reveal-max-radius", `${maxRadius}px`);
-    overlay.style.setProperty("--collapse-duration", `${collapseDuration}ms`);
+    overlay.style.setProperty("--collapse-duration", `${COLLAPSE_DURATION_MS}ms`);
 
     overlay.appendChild(gradient);
     overlay.appendChild(content);
     overlay.appendChild(mask);
     document.body.appendChild(overlay);
+    document.body.classList.add("konami-overlay-active");
 
     requestAnimationFrame(() => {
-      mask.style.animation = `theme-reveal-mask-expand ${expandDuration}ms cubic-bezier(0.19, 1, 0.22, 1) forwards`;
+      mask.style.animation = `theme-reveal-mask-expand ${EXPAND_DURATION_MS}ms cubic-bezier(0.19, 1, 0.22, 1) forwards`;
       mask.classList.add("is-expanding");
     });
 
@@ -195,8 +184,8 @@ export function triggerKonamiThemeReveal() {
       overlay.classList.add("is-returning");
       mask.classList.remove("is-expanding");
       mask.style.animation = "";
-      gradient.style.animation = `theme-reveal-gradient-return ${collapseDuration}ms cubic-bezier(0.19, 1, 0.22, 1) forwards`;
-      content.style.animation = `theme-reveal-gradient-return ${collapseDuration}ms cubic-bezier(0.19, 1, 0.22, 1) forwards`;
+      gradient.style.animation = `theme-reveal-gradient-return ${COLLAPSE_DURATION_MS}ms cubic-bezier(0.19, 1, 0.22, 1) forwards`;
+      content.style.animation = `theme-reveal-gradient-return ${COLLAPSE_DURATION_MS}ms cubic-bezier(0.19, 1, 0.22, 1) forwards`;
       gradient.classList.add("is-returning");
       content.classList.add("is-returning");
 
@@ -205,16 +194,14 @@ export function triggerKonamiThemeReveal() {
         if (removed) return;
         removed = true;
         overlay.remove();
+        document.body.classList.remove("konami-overlay-active");
         window.removeEventListener("keydown", onKeyDown);
         konamiRevealRunning = false;
       };
 
       gradient.addEventListener("animationend", removeWhenDone, { once: true });
-      setTimeout(removeWhenDone, collapseDuration + 50);
+      setTimeout(removeWhenDone, COLLAPSE_DURATION_MS + 50);
     };
-
-    const ESCAPE_FEEDBACK_DURATION = 600;
-    const ESCAPE_FEEDBACK_FADEOUT_MS = 350;
 
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -235,17 +222,17 @@ export function triggerKonamiThemeReveal() {
         setTimeout(() => {
           escWrap.classList.add("konami-escape-feedback--fade-out");
           setTimeout(() => escWrap.remove(), ESCAPE_FEEDBACK_FADEOUT_MS);
-        }, ESCAPE_FEEDBACK_DURATION);
+        }, ESCAPE_FEEDBACK_DURATION_MS);
       }
     };
 
     window.addEventListener("keydown", onKeyDown);
-  }, chargeDuration);
+  }, CHARGE_DURATION_MS);
 }
 
 const KEY_FEEDBACK_FADEOUT_MS = 350;
 
-export function KonamiToast() {
+export function HiddenPage() {
   const [index, setIndex] = useState(0);
   const indexRef = useRef(index);
   const [keyFeedback, setKeyFeedback] = useState<string | null>(null);
