@@ -12,17 +12,17 @@
   --foreground: #171717;
   --muted: #737373;
   --border: #e5e5e5;
-  
+
   /* Hidden page colors */
   --reveal-text: #f9fafb;
   --reveal-text-subtle: rgba(249, 250, 251, 0.8);
   --reveal-text-muted: rgba(249, 250, 251, 0.7);
-  
+
   /* Z-index layers */
   --z-overlay: 9997;
   --z-key-feedback: 9998;
   --z-escape-feedback: 10000;
-  
+
   /* Animation timings */
   --transition-fast: 0.2s;
   --transition-medium: 0.35s;
@@ -36,19 +36,18 @@ body {
   transition:
     background-color 180ms ease-out,
     color 180ms ease-out;
+  /* Prevent layout shift when scrollbar appears/disappears */
+  scrollbar-gutter: stable;
 }
 
-/* Page load: main content fades down into place */
 .page-reveal {
   opacity: 0;
-  transform: translateY(14px);
-  animation: page-reveal-in 0.7s ease-out 0.2s forwards;
+  animation: page-reveal-fade 0.7s ease-out 0.2s forwards;
 }
 
-@keyframes page-reveal-in {
+@keyframes page-reveal-fade {
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -151,6 +150,9 @@ body {
 }
 
 /* When overlay is active, keep main page content behind it */
+body.konami-overlay-active {
+  overflow: hidden;
+}
 body.konami-overlay-active .page-reveal {
   position: relative;
   z-index: 0;
@@ -167,6 +169,9 @@ body.konami-overlay-active .page-reveal {
   background: transparent;
   opacity: 1;
   isolation: isolate;
+  /* Prevent any layout shifts */
+  width: 100vw;
+  height: 100vh;
 }
 
 /* Clicks pass through to main page as soon as return starts; overlay stays visible on top */
@@ -198,7 +203,8 @@ body.konami-overlay-active .page-reveal {
   -webkit-mask-image: var(--radial-mask);
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
-  animation: theme-reveal-gradient-return var(--collapse-duration) var(--easing-reveal) forwards;
+  animation: theme-reveal-gradient-return var(--collapse-duration)
+    var(--easing-reveal) forwards;
 }
 
 @keyframes theme-reveal-gradient-return {
@@ -228,7 +234,9 @@ body.konami-overlay-active .page-reveal {
   -webkit-mask-image: var(--clip-mask);
   mask-size: 100% 100%;
   -webkit-mask-size: 100% 100%;
-  will-change: mask-image, -webkit-mask-image;
+  will-change:
+    mask-image,
+    -webkit-mask-image;
 }
 
 @keyframes theme-reveal-mask-expand {
@@ -250,11 +258,13 @@ body.konami-overlay-active .page-reveal {
 }
 
 .theme-reveal-mask.is-expanding {
-  animation: theme-reveal-mask-expand var(--reveal-duration) var(--easing-reveal) forwards;
+  animation: theme-reveal-mask-expand var(--reveal-duration)
+    var(--easing-reveal) forwards;
 }
 
 .theme-reveal-mask.is-collapsing {
-  animation: theme-reveal-mask-collapse var(--collapse-duration) var(--easing-reveal) forwards;
+  animation: theme-reveal-mask-collapse var(--collapse-duration)
+    var(--easing-reveal) forwards;
 }
 
 /* When returning, hide the page-color mask so we only reveal through the gradient hole */
@@ -339,6 +349,7 @@ body.konami-overlay-active .page-reveal {
 }
 
 /* Hidden page: exact same layout as main page, different content/colors */
+/* overflow: hidden so scrollbar never appears (content fits on one page) */
 .theme-reveal-content {
   position: absolute;
   inset: 0;
@@ -347,8 +358,11 @@ body.konami-overlay-active .page-reveal {
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  overflow-y: auto;
+  overflow: hidden;
   pointer-events: auto;
+  left: 0;
+  right: 0;
+  width: 100%;
 }
 
 /* Mirrors: mx-auto max-w-[640px] px-6 py-12 sm:px-8 sm:py-16 */
@@ -357,8 +371,13 @@ body.konami-overlay-active .page-reveal {
   z-index: 1;
   width: 100%;
   max-width: 640px;
-  margin: 0 auto;
+  margin-left: auto;
+  margin-right: auto;
   padding: 3rem 1.5rem;
+  /* Ensure no horizontal shifting */
+  box-sizing: border-box;
+  /* Ensure content stays centered - prevent any shifts */
+  flex-shrink: 0;
 }
 
 @media (min-width: 640px) {
@@ -412,7 +431,11 @@ body.konami-overlay-active .page-reveal {
   font-size: 1.125rem;
   line-height: 1.75;
   color: var(--reveal-text-subtle);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
 }
 
 /* Mirrors: section mb-8 */
@@ -451,7 +474,11 @@ body.konami-overlay-active .page-reveal {
 
 .theme-reveal-section-body {
   color: var(--reveal-text);
-  font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    sans-serif;
 }
 
 .theme-reveal-text {

@@ -15,7 +15,7 @@ export function CurrentSection() {
           target="_blank"
           rel="noopener noreferrer"
         >
-          <span className="underline">Satyam</span>
+          <span className="underline cursor-ne-resize">Satyam</span>
         </a>
         . <br />
         Writing about the process.
